@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>8-1 句子填空挑戰</title>
+<style>
+body { font-family: sans-serif; max-width: 600px; margin: auto; text-align: center; padding: 30px 15px; }
+#logo, #logo-game { width: 150px; max-width: 80%; margin-bottom: 10px; display: block; margin-left: auto; margin-right: auto; }
+#game-title { font-size: 24px; font-weight: bold; margin-bottom: 10px; }
+#mode-select button, button { display: block; width: 80%; max-width: 300px; margin: 10px auto; padding: 12px 20px; font-size: 16px; cursor: pointer; text-align: center; }
+#check-btn, #next-btn, #submit-btn, #restart-btn, #mode-reselect-btn { width: 150px; }
+.hidden { display: none; }
+.fill-input { width: 120px; padding: 5px; font-size: 16px; text-align:center; }
+.question-ko { font-size: 20px; margin: 15px 0; }
+.question-zh { font-size:20px; font-weight:bold; margin-bottom: 10px; color:#333; }
+audio { width: 100%; max-width: 400px; margin-top: 10px; display:block; margin-left:auto; margin-right:auto;}
+#completion-note-practice, #completion-note-challenge { margin-top: 10px; font-size: 16px; color: #555; }
+
+/* 改動二：放大置中輸入框 */
+#nickname { 
+  font-size: 20px; 
+  padding: 10px; 
+  width: 80%; 
+  max-width: 350px; 
+  text-align: center; 
+  display:block; 
+  margin: 10px auto; 
+}
+</style>
+</head>
+<body>
+
+<script>
+var password = prompt("請輸入密碼才能進入此網站：");
+if (password !== "1231") { alert("密碼錯誤，無法進入！"); window.location.href = "https://www.google.com"; }
+</script>
+
+<div id="mode-select">
+<img id="logo" src="logo.png" alt="Logo" />
+<h2>請選擇模式</h2>
+<button id="mode-practice-btn">練習模式（無時間限制）</button>
+<button id="mode-challenge-btn">挑戰模式（限時）</button>
+<p style="font-size:14px; color:#555; margin-top:10px;">兩種模式皆可重複練習～</p>
+</div>
+
+<div id="game-area" class="hidden">
+<img id="logo-game" src="logo.png" alt="Logo"/>
+<div id="game-title">8-1 句子填空挑戰</div>
+<div id="question-number"></div>
+<div id="timer" style="font-size:18px; color:red; margin-bottom:15px;"></div>
+<div class="question-zh" id="question-ch"></div>
+<div class="question-ko" id="question-ko"></div>
+<div id="result" style="min-height: 60px; margin-top: 10px;"></div>
+<button id="check-btn" disabled>確認</button>
+<button id="next-btn" style="display:none;">下一題</button>
+</div>
+
+<div id="nickname-section" class="hidden" style="margin-top:20px;">
+<div id="completion-title" style="font-size:20px; margin-bottom:10px; color:#333;"></div>
+<input type="text" id="nickname" placeholder="請輸入姓名＋生日( 範例：王小明0828 )" />
+<div id="completion-note-practice" class="hidden" style="text-align:center; color:#555;"></div>
+<div id="completion-note-challenge" class="hidden" style="text-align:center; color:#555;"></div>
+<button id="submit-btn" disabled>提交成績</button>
+<button id="restart-btn">重新開始</button>
+<button id="mode-reselect-btn" style="margin-top:10px;">重新選擇模式</button>
+</div>
+
+<script>
+const questions = [
+{ audio: "11080101S.mp3", question: "아들은 ＿＿?", answer: "대학생", full: "아들은 대학생이 아니에요?", chinese: "兒子不是大學生嗎？" },
+{ audio: "11080102S.mp3", question: "옷은 ＿＿이 아니에요.", answer: "사만 구천 원", full: "옷은 사만 구천 원이 아니에요.", chinese: "衣服不是四萬九千元。" },
+{ audio: "11080103S.mp3", question: "그 회사원은 ＿＿가 아니에요.", answer: "제 동생 친구", full: "그 회사원은 제 동생 친구가 아니에요.", chinese: "那個上班族不是我妹妹的男朋友。" },
+{ audio: "11080104S.mp3", question: "＿＿이 아니에요. 부산이에요.", answer: "서울", full: "서울이 아니에요. 부산이에요.", chinese: "不是首爾，是釜山。" },
+{ audio: "11080105S.mp3", question: "여기는 ＿＿이 아니에요.", answer: "우리 집", full: "여기는 우리 집이 아니에요.", chinese: "這裡不是我家。" },
+{ audio: "11080106S.mp3", question: "＿＿이 아니에요. 내일이에요.", answer: "오늘", full: "오늘이 아니에요. 내일이에요.", chinese: "不是今天，是明天。" },
+{ audio: "11080107S.mp3", question: "이거는 ＿＿.", answer: "맥주", full: "이거는 맥주가 아니에요.", chinese: "這個不是啤酒。" },
+{ audio: "11080108S.mp3", question: "＿＿이 아니에요.", answer: "영어 책", full: "영어 책이 아니에요.", chinese: "這不是英文書。" },
+{ audio: "11080109S.mp3", question: "그 식당 사장님은 ＿＿이 아니에요.", answer: "일본 사람", full: "그 식당 사장님은 일본 사람이 아니에요.", chinese: "那個餐廳老闆不是日本人。" },
+{ audio: "11080110S.mp3", question: "언니는 ＿＿가 아니에요. 약사예요.", answer: "변호사", full: "언니는 변호사가 아니에요. 약사예요.", chinese: "姊姊不是律師，是藥師。" },
+{ audio: "11080111S.mp3", question: "이거는 바지예요. ＿＿가 아니에요.", answer: "치마", full: "이거는 바지예요. 치마가 아니에요.", chinese: "這是褲子不是裙子。" },
+{ audio: "11080112S.mp3", question: "그 미국 사람은 ＿＿가 아니에요.", answer: "우리 회사 동료", full: "그 미국 사람은 우리 회사 동료가 아니에요.", chinese: "那個美國人不是我們公司的同事。" }
+];
+
+const modeSelectDiv=document.getElementById("mode-select");
+const gameAreaDiv=document.getElementById("game-area");
+const questionNumberDiv=document.getElementById("question-number");
+const questionChDiv=document.getElementById("question-ch");
+const questionKoDiv=document.getElementById("question-ko");
+const resultDiv=document.getElementById("result");
+const checkBtn=document.getElementById("check-btn");
+const nextBtn=document.getElementById("next-btn");
+const nicknameSection=document.getElementById("nickname-section");
+const completionTitle=document.getElementById("completion-title");
+const nicknameInput=document.getElementById("nickname");
+const submitBtn=document.getElementById("submit-btn");
+const restartBtn=document.getElementById("restart-btn");
+const modeReselectBtn=document.getElementById("mode-reselect-btn");
+const completionNotePractice=document.getElementById("completion-note-practice");
+const completionNoteChallenge=document.getElementById("completion-note-challenge");
+
+let shuffledQuestions=[],current=0,correct=0,finalScore=0;
+let timer=null,timeLeft=0,timerStarted=false,currentMode=null,startTime=null;
+
+// 顯示標題與送表單標題
+const displayTitle = "8-1 句子填空挑戰";
+const fullTitle = "11-8-1 句子填空挑戰";
+
+function shuffle(array){for(let i=array.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[array[i],array[j]]=[array[j],array[i]];}return array;}
+
+function showModeSelect(){
+  modeSelectDiv.style.display="block";
+  gameAreaDiv.classList.add("hidden");
+  nicknameSection.classList.add("hidden");
+  resetGameVars();
+}
+
+function showGameArea(){
+  modeSelectDiv.style.display="none";
+  gameAreaDiv.classList.remove("hidden");
+  nicknameSection.classList.add("hidden");
+  document.getElementById("game-title").textContent=displayTitle;
+  if(currentMode==="challenge"){
+    timeLeft=shuffledQuestions.length*30;
+    document.getElementById("timer").textContent=`剩餘時間：${timeLeft} 秒`;
+    document.getElementById("timer").style.display="block";
+  } else {
+    document.getElementById("timer").style.display="none";
+  }
+  startTime=Date.now();
+}
+
+function resetGameVars(){
+  clearInterval(timer); timer=null; timerStarted=false; timeLeft=0;
+  current=0; correct=0; finalScore=0;
+  submitBtn.disabled=true; resultDiv.innerHTML="";
+  questionNumberDiv.textContent="";
+
+   // 🔥 額外補充，避免按鈕消失
+  checkBtn.style.display="inline-block"; 
+  checkBtn.disabled=true;
+  nextBtn.style.display="none";
+}
+
+function loadQuestion(){
+  if(shuffledQuestions.length===0){shuffledQuestions=shuffle([...questions]);}
+  if(current>=shuffledQuestions.length){endGame();return;}
+  const q=shuffledQuestions[current];
+  questionNumberDiv.textContent=`第 ${current+1} 題 / 共 ${shuffledQuestions.length} 題`;
+  // 改動一：題目中文顯示
+  questionChDiv.textContent="📘 題目：" + q.chinese;
+  // 動態插入 input
+  const parts=q.question.split("＿＿");
+  let html="";
+  for(let i=0;i<parts.length;i++){
+    html+=parts[i];
+    if(i<parts.length-1){
+      html+=`<input type="text" class="fill-input" id="fill-${i}" />`;
+    }
+  }
+  questionKoDiv.innerHTML=html;
+  resultDiv.innerHTML="";
+  checkBtn.disabled=true; nextBtn.style.display="none";
+
+  document.querySelectorAll(".fill-input").forEach(inp=>{
+    inp.addEventListener("input",()=>{checkBtn.disabled=[...document.querySelectorAll(".fill-input")].some(x=>x.value.trim()==="");});
+  });
+
+  // 改動三：練習模式補上按鈕
+  if(currentMode==="practice"){
+    checkBtn.style.display="inline-block";
+    nextBtn.style.display="none";
+  }
+}
+
+function startTimer(){
+  if(timerStarted||currentMode==="practice")return;
+  timerStarted=true; if(timeLeft<=0)timeLeft=shuffledQuestions.length*30;
+  timer=setInterval(()=>{
+    timeLeft--;
+    document.getElementById("timer").textContent=`剩餘時間：${timeLeft} 秒`;
+    if(timeLeft<=0){clearInterval(timer); endGame();}
+  },1000);
+}
+
+checkBtn.addEventListener("click",()=>{
+  const q=shuffledQuestions[current];
+  const userAns=[...document.querySelectorAll(".fill-input")].map(x=>x.value.trim()).join(" ");
+  if(userAns===q.answer){resultDiv.innerHTML=`✅ 答對了！<br><strong>${q.full}</strong><br><audio controls src="${q.audio}"></audio>`; correct++;}
+  else{resultDiv.innerHTML=`❌ 錯誤<br>正確答案：<strong>${q.full}</strong><br><audio controls src="${q.audio}"></audio>`;}
+  checkBtn.disabled=true; nextBtn.style.display="inline-block";
+
+  // 練習模式顯示下一題
+  if(currentMode==="practice"){
+    nextBtn.style.display="inline-block";
+  }
+});
+
+nextBtn.addEventListener("click",()=>{current++; loadQuestion();});
+
+function endGame(){
+  clearInterval(timer); timerStarted=false;
+  finalScore=Math.round((correct/shuffledQuestions.length)*100);
+  const passStatus=finalScore>=80?"✅ 合格 可重新挑戰":"❌ 不合格 請重新挑戰";
+  completionTitle.textContent=`你答對 ${correct}/${shuffledQuestions.length} 題，得分 ${finalScore}% - ${passStatus}`;
+  nicknameSection.classList.remove("hidden");
+  if(currentMode==="practice"){
+    completionNotePractice.textContent="可重複練習\n最後記得到挑戰模式回傳合格成績歐！！";
+    completionNotePractice.style.whiteSpace="pre-line"; completionNotePractice.classList.remove("hidden");
+    completionNoteChallenge.classList.add("hidden"); nicknameInput.style.display="none"; submitBtn.style.display="none";
+  } else {
+    completionNotePractice.classList.add("hidden");
+    completionNoteChallenge.textContent="請回傳合格成績歐！！"; completionNoteChallenge.classList.remove("hidden");
+    nicknameInput.style.display="block"; submitBtn.style.display="inline-block"; submitBtn.disabled=finalScore<80;
+  }
+  // 改動二：結束後隱藏最後一題題目與答案
+  questionChDiv.textContent=""; 
+  questionKoDiv.textContent="";
+  resultDiv.innerHTML="";
+  checkBtn.style.display="none"; 
+  nextBtn.style.display="none"; 
+  document.getElementById("timer").style.display="none";
+}
+
+submitBtn.addEventListener("click",()=>{
+  const nickname=nicknameInput.value.trim();
+  if(!nickname||finalScore<80)return;
+  const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+  const weekdayNames=["日","一","二","三","四","五","六"];
+  const weekday=weekdayNames[new Date().getDay()];
+  
+  const formURL="https://docs.google.com/forms/d/e/1FAIpQLSd8KhDu_lq6g4aPzkLaNYUUVG9P0E9cRT1R2WVDIkkfFh7WxA/formResponse";
+  const formData=new FormData();
+  formData.append("entry.1082970818",nickname);
+  formData.append("entry.851626887",finalScore);
+  formData.append("entry.498226528",elapsedSeconds + " 秒");
+  formData.append("entry.532888754",weekday);
+  formData.append("entry.1110600272",fullTitle);
+  
+  fetch(formURL,{method:"POST",body:formData,mode:"no-cors"})
+    .then(()=>alert("成績已送出，謝謝！"))
+    .catch(()=>alert("無法送出成績，請稍後再試。"));
+});
+
+document.getElementById("mode-practice-btn").addEventListener("click",()=>{currentMode="practice"; shuffledQuestions=shuffle([...questions]); resetGameVars(); showGameArea(); loadQuestion();});
+document.getElementById("mode-challenge-btn").addEventListener("click",()=>{currentMode="challenge"; shuffledQuestions=shuffle([...questions]); resetGameVars(); showGameArea(); loadQuestion(); startTimer();});
+restartBtn.addEventListener("click",()=>{resetGameVars(); shuffledQuestions=shuffle([...questions]); showGameArea(); loadQuestion(); if(currentMode==="challenge")startTimer();});
+modeReselectBtn.addEventListener("click",()=>{currentMode=null; resetGameVars(); showModeSelect();});
+
+showModeSelect();
+</script>
+</body>
+</html>
